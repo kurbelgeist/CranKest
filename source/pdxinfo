@@ -1,0 +1,7 @@
+name=CranKest
+author=Kai Kunze
+description=Crank the rim. Zap the swarm. Ride the warp.
+bundleID=de.kaikunze.crankest
+version=1.0.0
+buildNumber=1
+imagePath=images/
