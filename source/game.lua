@@ -98,6 +98,9 @@ function Game:_setup_level()
     self.shots = {}
     self.enemy_shots = {}
     self.explosions = {}
+    -- A death tumble or kill receipt must not drift into the next level or run.
+    self.fragments = {}
+    self.popups = {}
     self.zaps_left = 2
     self.pulse_t = 0
 
@@ -146,6 +149,12 @@ function Game:update()
     if self.blink_timer >= 30 then
         self.blink_timer = 0
         self.blink_visible = not self.blink_visible
+    end
+
+    -- The claw reads the crank only from the level intro on. Drain it on the
+    -- title and game-over screens, or a turn made there lands on frame one.
+    if self.state == STATE_START or self.state == STATE_GAME_OVER then
+        pd.getCrankChange()
     end
 
     if self.state == STATE_START then
@@ -454,6 +463,14 @@ end
 
 --- Everything that can kill the claw, all integer-lane questions.
 function Game:_resolve_claw_threats()
+    -- Shots fly whether or not the claw can be hit; frozen through the
+    -- respawn grace they would hang mid-tube and fill MAX_ENEMY_SHOTS.
+    for i = #self.enemy_shots, 1, -1 do
+        if not self.enemy_shots[i]:update() then
+            table.remove(self.enemy_shots, i)
+        end
+    end
+
     if not self.claw:is_vulnerable() then return end
     local lane = self.claw.lane
 
@@ -468,9 +485,7 @@ function Game:_resolve_claw_threats()
     -- Enemy shots crossing the rim.
     for i = #self.enemy_shots, 1, -1 do
         local es = self.enemy_shots[i]
-        if not es:update() then
-            table.remove(self.enemy_shots, i)
-        elseif es.lane == lane and es.depth <= RIM_KILL_DEPTH then
+        if es.lane == lane and es.depth <= RIM_KILL_DEPTH then
             table.remove(self.enemy_shots, i)
             self:_kill_claw()
             return

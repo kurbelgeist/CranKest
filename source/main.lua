@@ -27,3 +27,9 @@ function pd.update()
     game:update()
     pd.timer.updateTimers()
 end
+
+-- Cranking inside the system menu piles up in getCrankChange(); discard it so
+-- the claw does not jump lanes on resume.
+function pd.gameWillResume()
+    pd.getCrankChange()
+end
