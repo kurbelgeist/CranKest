@@ -55,6 +55,7 @@ CLAW_INVULN_FRAMES = 100
 -- much and is consumed.
 SPIKE_SHAVE = 0.05
 SPIKE_POINTS = 10
+SPIKE_PAID_MAX = 320     -- 16 lanes x 20 shaves: paid shaves per level
 
 -- Pulsars electrify their lane on a shared global cadence: lethal for
 -- PULSE_ON frames out of every PULSE_PERIOD, but only while the pulsar is

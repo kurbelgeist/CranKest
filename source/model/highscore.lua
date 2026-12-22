@@ -28,3 +28,12 @@ function HighScore:record(score)
     pd.datastore.write({ score = self.score }, SAVE_KEY)
     return true
 end
+
+--- Leaving mid-run (Home, sleep): keep the better score on disk, but not in
+--- memory, so game over can still announce a record.
+--- @param score number
+function HighScore:keep(score)
+    if score > self.score then
+        pd.datastore.write({ score = score }, SAVE_KEY)
+    end
+end

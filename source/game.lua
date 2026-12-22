@@ -102,6 +102,7 @@ function Game:_setup_level()
     self.fragments = {}
     self.popups = {}
     self.zaps_left = 2
+    self.spikes_paid = 0
     self.pulse_t = 0
 
     -- Reserve pools drain from the pit on a cadence.
@@ -413,7 +414,12 @@ function Game:_resolve_shots()
                 if self.tube.spike[shot.lane] > 0.98 then
                     self.tube.spike[shot.lane] = nil
                 end
-                self:_add_score(SPIKE_POINTS)
+                -- Paid up to every lane's spike once a level. A lone spiker
+                -- rebuilding its spike was an endless, riskless income.
+                self.spikes_paid += 1
+                if self.spikes_paid <= SPIKE_PAID_MAX then
+                    self:_add_score(SPIKE_POINTS)
+                end
                 Sfx.play("spike")
                 consumed = true
             end

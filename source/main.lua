@@ -33,3 +33,8 @@ end
 function pd.gameWillResume()
     pd.getCrankChange()
 end
+pd.deviceDidUnlock = pd.gameWillResume   -- unlocking does not go through resume
+
+local function keep() game.high_score:keep(game.score) end
+pd.gameWillTerminate = keep
+pd.deviceWillSleep = keep
