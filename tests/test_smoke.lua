@@ -40,6 +40,22 @@ g:_kill_claw()
 for _ = 1, 200 do H.frame() end
 ok(g.state == "gameOver" and not H.inverted, "the screen is never left inverted")
 
+ok(play(), "one more run")
+g.lives = 1
+g:_kill_claw()
+for _ = 1, 400 do if g.state == "gameOver" then break end H.frame() end
+for _ = 1, 30 do H.frame("A") end
+ok(g.state == "gameOver", "the result stays up while A is still being tapped")
+for _ = 1, 15 do H.frame() end
+ok(play(), "and A leads on after a moment")
+g.zap_flash = 9
+H.frame()
+g.enemies, g.enemy_shots = {}, {}
+g._pool_remaining = function() return 0 end
+H.frame(); H.frame()
+g._pool_remaining = nil
+ok(g.state == "warp" and not H.inverted, "clearing a level during a superzap leaves the warp the right way round")
+
 local zombie = 0
 for _ = 1, 60000 do
 	H.fuzz(1)

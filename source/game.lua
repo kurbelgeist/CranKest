@@ -195,7 +195,8 @@ function Game:update()
         self.attract_angle += 0.0035
         self.tube:set_rotation(self.attract_angle)
         self:_update_attract()
-        if pd.buttonJustPressed(pd.kButtonA) then
+        -- A is fire too: ignore it for a moment, or the results flash past
+        if self.title_t > 40 and pd.buttonJustPressed(pd.kButtonA) then
             self.tube:set_rotation(0)
             self:_enter_start()
         else
@@ -254,6 +255,8 @@ function Game:_update_playing()
     if #self.enemies == 0 and self:_pool_remaining() == 0 then
         Sfx.play("warp")
         self.state = STATE_WARP
+        self.zap_flash = 0
+        pd.display.setInverted(false)
         self.warp_cam = 0
         self.shots = {}
         self.enemy_shots = {}
@@ -585,7 +588,8 @@ function Game:_update_warp()
         self.warp_cam = 0
         self.shots = {}
         for lane, s in pairs(self.tube.spike) do
-            self.tube.spike[lane] = math.min(0.99, s + WARP_DEATH_SHAVE)
+            s = s + WARP_DEATH_SHAVE
+            self.tube.spike[lane] = s <= 0.98 and s or nil
         end
         if self.lives <= 0 then
             self.was_record = self.high_score:record(self.score)
