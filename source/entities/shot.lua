@@ -27,10 +27,11 @@ function Shot:update()
 end
 
 --- @param tube Tube
-function Shot:draw(tube)
-    local x1, y1 = tube:lane_point(self.lane, math.max(0, self.depth), 0.5)
+--- @param cam number|nil camera depth during the warp
+function Shot:draw(tube, cam)
+    local x1, y1 = tube:lane_point(self.lane, math.max(0, self.depth), 0.5, cam)
     local x2, y2 = tube:lane_point(self.lane,
-        math.max(0, math.min(1, self.depth + self.dir * 0.03)), 0.5)
+        math.max(0, math.min(1, self.depth + self.dir * 0.03)), 0.5, cam)
     if self.dir > 0 then
         gfx.drawLine(x1, y1, x2, y2)
     else

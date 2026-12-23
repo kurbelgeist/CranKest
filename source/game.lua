@@ -245,6 +245,9 @@ function Game:_update_playing()
     self:_update_entities()
     self:_resolve_shots()
     self:_resolve_claw_threats()
+    -- The last life may just have gone, and that empties the field: without
+    -- this the level counts as cleared and the run goes on with no lives.
+    if self.state ~= STATE_PLAYING then return end
 
     -- Level clear: pools empty and field empty. Spikes do not block clearing
     -- -- they are the warp's hazard, not this phase's.
@@ -530,6 +533,9 @@ end
 
 --- Reuse whatever is on the field as the game-over backdrop cast.
 function Game:_enter_game_over_attract()
+    -- a superzap flash that was still running must not leave the screen inverted
+    self.zap_flash = 0
+    pd.display.setInverted(false)
     self.attract = self.enemies
     self.enemies = {}
     self.title_t = 0
@@ -560,7 +566,9 @@ function Game:_update_warp()
         else
             local tip = self.tube.spike[shot.lane]
             if tip and shot.depth >= tip then
-                self.tube.spike[shot.lane] = math.min(0.99, tip + SPIKE_SHAVE)
+                -- shot down to the rim, a spike is gone
+                tip = tip + SPIKE_SHAVE
+                self.tube.spike[shot.lane] = tip <= 0.98 and tip or nil
                 self:_add_score(SPIKE_POINTS)
                 Sfx.play("spike")
                 table.remove(self.shots, i)
@@ -690,7 +698,8 @@ function Game:_draw_popups()
             p.x += p.vx
             p.y += p.vy
             if p.ttl % 3 > 0 then
-                gfx.drawText(p.text, p.x, p.y)
+                local w = gfx.getTextSize(p.text)
+                gfx.drawText(p.text, math.max(2, math.min(398 - w, p.x)), math.max(2, p.y))
             end
         end
     end
@@ -721,6 +730,7 @@ function Game:_draw_spikes(cam)
 end
 
 function Game:_draw_warp()
+    gfx.setDrawOffset(0, 0)      -- a death shake may still have been running
     gfx.clear(gfx.kColorBlack)
     gfx.setColor(gfx.kColorWhite)
 
@@ -731,7 +741,7 @@ function Game:_draw_warp()
     -- tube for the whole flight.
     self.tube:draw_lane_highlight(self.claw.lane, self.warp_cam)
     self.claw:draw(self.warp_cam)
-    for _, s in ipairs(self.shots) do s:draw(self.tube) end
+    for _, s in ipairs(self.shots) do s:draw(self.tube, self.warp_cam) end
 
     Hud.draw(self)
 end
