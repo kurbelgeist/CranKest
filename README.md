@@ -5,7 +5,7 @@ the walls of a wireframe well toward your claw — spin the crank to whip around
 the rim, fire down the lanes, and ride the warp down through each cleared well
 into the next of sixteen twisting shapes.
 
-**[Get it on itch.io →](https://geistpro.itch.io/crankest)**
+**[Get it on itch.io →](https://kurbelgeist.itch.io/crankest)**
 
 ## Controls
 
