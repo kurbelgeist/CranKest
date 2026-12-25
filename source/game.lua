@@ -310,12 +310,13 @@ function Game:_superzap()
     self.zap_flash = ZAP_FLASH_FRAMES
 
     if self.zaps_left == 2 then
+        local hit = #self.enemies > 0 -- an empty field pays nothing
         for i = #self.enemies, 1, -1 do
             local e = self.enemies[i]
             self:_add_explosion(e.lane, e.depth, 10)
             table.remove(self.enemies, i)
         end
-        self:_add_score(ZAP_POINTS)
+        if hit then self:_add_score(ZAP_POINTS) end
     else
         local best, best_i = nil, nil
         for i, e in ipairs(self.enemies) do

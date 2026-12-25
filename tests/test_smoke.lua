@@ -33,6 +33,16 @@ for _, tip in ipairs({ 0.3, 0.6, 0.9 }) do
 end
 
 ok(play(), "play goes on")
+do
+	local before = g.score
+	g.enemies, g.zaps_left = {}, 2
+	g:_superzap()
+	ok(g.score == before and g.zaps_left == 1, "the first superzap on an empty field scores nothing")
+	g.enemies, g.zaps_left = { { lane = 1, depth = 0.5 } }, 2
+	g:_superzap()
+	ok(g.score == before + ZAP_POINTS and #g.enemies == 0, "and still pays when it clears something")
+	g.zaps_left = 2
+end
 g.zap_flash = 9
 H.frame()
 g.lives = 1
